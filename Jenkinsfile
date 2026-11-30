@@ -46,6 +46,31 @@ pipeline {
                 archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
             }
         }
+
+        // 5) Construire l'image Docker du livrable
+        stage('Build image Docker') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub',
+                        usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
+                    sh 'docker build -t $DH_USER/autoloc-api:${BUILD_NUMBER} -t $DH_USER/autoloc-api:latest .'
+                }
+            }
+        }
+
+        // 6) Pousser l'image sur DockerHub
+        stage('Push DockerHub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub',
+                        usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
+                    sh 'echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin'
+                    sh 'docker push $DH_USER/autoloc-api:${BUILD_NUMBER}'
+                    sh 'docker push $DH_USER/autoloc-api:latest'
+                }
+            }
+            post {
+                always { sh 'docker logout || true' }
+            }
+        }
     }
 
     post {
