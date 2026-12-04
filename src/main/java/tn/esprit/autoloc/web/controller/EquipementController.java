@@ -1,6 +1,7 @@
 
 package tn.esprit.autoloc.web.controller;
 
+import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -42,13 +43,13 @@ public class EquipementController {
     @Operation(summary = "Créer un équipement")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public EquipementDto create(@RequestBody EquipementDto equipement) {
+    public EquipementDto create(@Valid @RequestBody EquipementDto equipement) {
         return mapper.toDto(service.create(mapper.toEntity(equipement)));
     }
 
     @Operation(summary = "Modifier un équipement")
     @PutMapping("/{id}")
-    public EquipementDto update(@PathVariable Long id, @RequestBody EquipementDto equipement) {
+    public EquipementDto update(@PathVariable Long id, @Valid @RequestBody EquipementDto equipement) {
         return mapper.toDto(service.update(id, mapper.toEntity(equipement)));
     }
 

@@ -1,6 +1,7 @@
 
 package tn.esprit.autoloc.web.controller;
 
+import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -42,13 +43,13 @@ public class ContratController {
     @Operation(summary = "Créer un contrat")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ContratDto create(@RequestBody ContratDto contrat) {
+    public ContratDto create(@Valid @RequestBody ContratDto contrat) {
         return mapper.toDto(service.create(mapper.toEntity(contrat)));
     }
 
     @Operation(summary = "Modifier un contrat")
     @PutMapping("/{id}")
-    public ContratDto update(@PathVariable Long id, @RequestBody ContratDto contrat) {
+    public ContratDto update(@PathVariable Long id, @Valid @RequestBody ContratDto contrat) {
         return mapper.toDto(service.update(id, mapper.toEntity(contrat)));
     }
 

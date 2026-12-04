@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.web.controller;
 
+import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -47,7 +48,7 @@ public class AgenceController {
     @ApiResponse(responseCode = "400", description = "Données invalides ou identifiant fourni")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public AgenceDto create(@RequestBody AgenceDto agence) {
+    public AgenceDto create(@Valid @RequestBody AgenceDto agence) {
         return mapper.toDto(agenceService.create(mapper.toEntity(agence)));
     }
 
@@ -57,7 +58,7 @@ public class AgenceController {
     @ApiResponse(responseCode = "400", description = "Données invalides")
     @PutMapping("/{id}")
     public AgenceDto update(@Parameter(description = "Identifiant de l'agence") @PathVariable Long id,
-                         @RequestBody AgenceDto agence) {
+                         @Valid @RequestBody AgenceDto agence) {
         return mapper.toDto(agenceService.update(id, mapper.toEntity(agence)));
     }
 
@@ -79,7 +80,7 @@ public class AgenceController {
 
     @Operation(summary = "Mettre à jour une agence et ajouter de nouveaux employés")
     @PutMapping("/{id}/employes")
-    public AgenceDto updateAvecEmployes(@PathVariable Long id, @RequestBody AgenceDto agence) {
+    public AgenceDto updateAvecEmployes(@PathVariable Long id, @Valid @RequestBody AgenceDto agence) {
         return mapper.toDto(agenceEmployes.updateAvecEmployes(id, mapper.toEntity(agence)));
     }
 }
