@@ -83,4 +83,19 @@ public class AgenceController {
     public AgenceDto updateAvecEmployes(@PathVariable Long id, @Valid @RequestBody AgenceDto agence) {
         return mapper.toDto(agenceEmployes.updateAvecEmployes(id, mapper.toEntity(agence)));
     }
+
+    @Operation(summary = "Rechercher une agence par son nom exact")
+    @ApiResponse(responseCode = "200", description = "Agence trouvée")
+    @ApiResponse(responseCode = "300", description = "Plusieurs agences portent ce nom")
+    @ApiResponse(responseCode = "404", description = "Agence introuvable")
+    @GetMapping("/findByNom")
+    public AgenceDto findByNom(@RequestParam String nom) {
+        return mapper.toDto(agenceService.findByNom(nom));
+    }
+
+    @Operation(summary = "Rechercher les agences par une partie de l'adresse")
+    @GetMapping("/findByAdresse")
+    public List<AgenceDto> findByAdresse(@RequestParam String adresse) {
+        return mapper.toDtoList(agenceService.findByAdresse(adresse));
+    }
 }

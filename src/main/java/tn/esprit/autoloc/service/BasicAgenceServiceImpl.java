@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.exception.MultichoicesException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
@@ -61,6 +62,23 @@ public class BasicAgenceServiceImpl implements IAgenceService {
             throw new ResourceNotFoundException("Agence", id.toString());
         }
         repository.deleteById(id);
+    }
+
+    @Override
+    public Agence findByNom(String nom) {
+        List<Agence> agences = repository.findByNom(nom);
+        if (agences.isEmpty()) {
+            throw new ResourceNotFoundException("Agence", "Nom", nom);
+        }
+        if (agences.size() > 1) {
+            throw new MultichoicesException("Agence", "Nom", nom);
+        }
+        return agences.get(0);
+    }
+
+    @Override
+    public List<Agence> findByAdresse(String partie) {
+        return repository.findByAdresseContainingIgnoreCase(partie);
     }
 
     @Override

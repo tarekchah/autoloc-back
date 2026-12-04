@@ -1,5 +1,8 @@
 package tn.esprit.autoloc.service;
 
+import java.util.List;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.exception.MultichoicesException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -159,5 +162,36 @@ class AgenceServiceImplTest extends GenericServiceTestBase<Agence, Long> {
         Employe e = new Employe();
         e.setNom(nom); e.setPrenom("P"); e.setRole(RoleEmploye.AGENT);
         return e;
+    }
+
+    // ---------- recherches (chap11) ----------
+    @Test
+    void findByNom_unique_retourneAgence() {
+        Agence a = valide();
+        when(repository.findByNom("Agence Ariana")).thenReturn(List.of(a));
+
+        assertSame(a, service.findByNom("Agence Ariana"));
+    }
+
+    @Test
+    void findByNom_inconnu_leveResourceNotFound() {
+        when(repository.findByNom("X")).thenReturn(List.of());
+
+        assertThrows(ResourceNotFoundException.class, () -> service.findByNom("X"));
+    }
+
+    @Test
+    void findByNom_plusieurs_leveMultichoices() {
+        when(repository.findByNom("X")).thenReturn(List.of(valide(), modifiee()));
+
+        assertThrows(MultichoicesException.class, () -> service.findByNom("X"));
+    }
+
+    @Test
+    void findByAdresse_delegueAuDepot() {
+        Agence a = valide();
+        when(repository.findByAdresseContainingIgnoreCase("hedi")).thenReturn(List.of(a));
+
+        assertEquals(List.of(a), service.findByAdresse("hedi"));
     }
 }

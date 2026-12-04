@@ -1,5 +1,7 @@
 package tn.esprit.autoloc.service;
 
+import tn.esprit.autoloc.domain.Vehicule;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -171,5 +173,14 @@ class VehiculeServiceImplTest extends GenericServiceTestBase<Vehicule, Long> {
 
         assertThrows(ResourceNotFoundException.class, () -> service.affecteEquipemment(1L, 5L));
         verify(repository, never()).save(any());
+    }
+
+    @Test
+    void findByTarifMinimum_delegueAuDepot() {
+        BigDecimal tarif = new BigDecimal("100");
+        List<Vehicule> attendus = List.of(valide());
+        when(repository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif)).thenReturn(attendus);
+
+        assertEquals(attendus, service.findByTarifMinimum(tarif));
     }
 }
