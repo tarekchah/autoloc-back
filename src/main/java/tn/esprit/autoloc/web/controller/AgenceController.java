@@ -88,13 +88,13 @@ public class AgenceController {
     @ApiResponse(responseCode = "200", description = "Agence trouvée")
     @ApiResponse(responseCode = "300", description = "Plusieurs agences portent ce nom")
     @ApiResponse(responseCode = "404", description = "Agence introuvable")
-    @GetMapping("/findByNom")
+    @PostMapping("/findByNom")
     public AgenceDto findByNom(@RequestParam String nom) {
         return mapper.toDto(agenceService.findByNom(nom));
     }
 
     @Operation(summary = "Rechercher les agences par une partie de l'adresse")
-    @GetMapping("/findByAdresse")
+    @PostMapping("/findByAdresse")
     public List<AgenceDto> findByAdresse(@RequestParam String adresse) {
         return mapper.toDtoList(agenceService.findByAdresse(adresse));
     }

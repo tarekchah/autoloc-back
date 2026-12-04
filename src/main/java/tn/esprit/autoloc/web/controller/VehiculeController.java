@@ -70,7 +70,7 @@ public class VehiculeController {
     }
 
     @Operation(summary = "Lister les véhicules à partir d'un tarif journalier, du plus cher au moins cher")
-    @GetMapping("/findByTarifMinimum")
+    @PostMapping("/findByTarifMinimum")
     public List<VehiculeDto> findByTarifMinimum(@RequestParam BigDecimal tarif) {
         return mapper.toDtoList(service.findByTarifMinimum(tarif));
     }
