@@ -56,4 +56,14 @@ class ContratServiceImplTest extends GenericServiceTestBase<Contrat, Long> {
         c.setMontantTotal(null);
         assertFalse(service.check(c, true));
     }
+
+    @Test
+    void findSignesAnneeEnCours_chercheDuPremierAuDernierJourDeLAnnee() {
+        int annee = LocalDate.now(java.time.ZoneId.systemDefault()).getYear();
+        var attendus = java.util.List.of(valide());
+        org.mockito.Mockito.when(repository.chercherSignesEntre(LocalDate.of(annee, 1, 1), LocalDate.of(annee, 12, 31)))
+                .thenReturn(attendus);
+
+        assertEquals(attendus, service.findSignesAnneeEnCours());
+    }
 }

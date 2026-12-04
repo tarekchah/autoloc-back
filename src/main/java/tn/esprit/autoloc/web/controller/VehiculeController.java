@@ -74,4 +74,36 @@ public class VehiculeController {
     public List<VehiculeDto> findByTarifMinimum(@RequestParam BigDecimal tarif) {
         return mapper.toDtoList(service.findByTarifMinimum(tarif));
     }
+
+    @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
+    @Operation(summary = "Rechercher un véhicule par son immatriculation")
+    @PostMapping("/findByImmatriculation")
+    public VehiculeDto findByImmatriculation(@RequestParam String immatriculation) {
+        return mapper.toDto(service.findByImmatriculation(immatriculation));
+    }
+
+    @Operation(summary = "Lister les véhicules des agences à partir d'un effectif")
+    @PostMapping("/findByEffectifAgence")
+    public List<VehiculeDto> findByEffectifAgence(@RequestParam int effectif) {
+        return mapper.toDtoList(service.findByEffectifAgence(effectif));
+    }
+
+    @Operation(summary = "Lister les marques")
+    @PostMapping("/marques")
+    public List<String> findMarques() {
+        return service.findMarques();
+    }
+
+    @Operation(summary = "Lister les véhicules dont le tarif dépasse la moyenne, du plus cher au moins cher")
+    @PostMapping("/findByTarifSuperieurMoyenne")
+    public List<VehiculeDto> findByTarifSuperieurMoyenne() {
+        return mapper.toDtoList(service.findByTarifSuperieurMoyenne());
+    }
+
+    @Operation(summary = "Ajouter un véhicule par défaut")
+    @PostMapping("/parDefaut")
+    @ResponseStatus(HttpStatus.CREATED)
+    public VehiculeDto ajouterVehiculeParDefaut() {
+        return mapper.toDto(service.ajouterVehiculeParDefaut());
+    }
 }

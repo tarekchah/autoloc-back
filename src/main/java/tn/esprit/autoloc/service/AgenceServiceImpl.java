@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.service;
 
+import tn.esprit.autoloc.repository.dto.AgenceNbVehicules;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -84,6 +85,11 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
     @Override
     public List<Agence> findByAdresse(String partie) {
         return getRepository().findByAdresseContainingIgnoreCase(partie);
+    }
+
+    @Override
+    public List<AgenceNbVehicules> findNbVehiculesParAgence() {
+        return getRepository().compterVehiculesParAgence();
     }
 
     @Override

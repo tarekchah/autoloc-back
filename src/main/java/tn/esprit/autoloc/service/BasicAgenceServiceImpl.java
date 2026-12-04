@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.service;
 
+import tn.esprit.autoloc.repository.dto.AgenceNbVehicules;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.Utils;
@@ -79,6 +80,11 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     @Override
     public List<Agence> findByAdresse(String partie) {
         return repository.findByAdresseContainingIgnoreCase(partie);
+    }
+
+    @Override
+    public List<AgenceNbVehicules> findNbVehiculesParAgence() {
+        return repository.compterVehiculesParAgence();
     }
 
     @Override

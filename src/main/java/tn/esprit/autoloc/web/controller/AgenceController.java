@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.web.controller;
 
+import tn.esprit.autoloc.repository.dto.AgenceNbVehicules;
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -97,5 +98,11 @@ public class AgenceController {
     @PostMapping("/findByAdresse")
     public List<AgenceDto> findByAdresse(@RequestParam String adresse) {
         return mapper.toDtoList(agenceService.findByAdresse(adresse));
+    }
+
+    @Operation(summary = "Lister les agences avec leur nombre de véhicules")
+    @PostMapping("/nbVehicules")
+    public List<AgenceNbVehicules> findNbVehicules() {
+        return agenceService.findNbVehiculesParAgence();
     }
 }

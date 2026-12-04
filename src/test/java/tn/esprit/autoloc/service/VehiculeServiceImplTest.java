@@ -183,4 +183,44 @@ class VehiculeServiceImplTest extends GenericServiceTestBase<Vehicule, Long> {
 
         assertEquals(attendus, service.findByTarifMinimum(tarif));
     }
+
+    // ---------- requêtes JPQL (chap11) ----------
+    @Test
+    void findByImmatriculation_existant_retourneVehicule() {
+        Vehicule v = valide();
+        when(repository.chercherParImmatriculation("A")).thenReturn(Optional.of(v));
+
+        assertSame(v, service.findByImmatriculation("A"));
+    }
+
+    @Test
+    void findByImmatriculation_inconnu_leveResourceNotFound() {
+        when(repository.chercherParImmatriculation("X")).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> service.findByImmatriculation("X"));
+    }
+
+    @Test
+    void recherchesJpql_deleguentAuDepot() {
+        List<Vehicule> vehicules = List.of(valide());
+        when(repository.chercherParEffectifAgence(2)).thenReturn(vehicules);
+        when(repository.chercherTarifSuperieurMoyenne()).thenReturn(vehicules);
+        when(repository.listerMarques()).thenReturn(List.of("Toyota"));
+
+        assertEquals(vehicules, service.findByEffectifAgence(2));
+        assertEquals(vehicules, service.findByTarifSuperieurMoyenne());
+        assertEquals(List.of("Toyota"), service.findMarques());
+    }
+
+    @Test
+    void ajouterVehiculeParDefaut_immatriculationDateeEtValide() {
+        when(repository.save(any(Vehicule.class))).thenAnswer(appel -> appel.getArgument(0));
+
+        Vehicule v = service.ajouterVehiculeParDefaut();
+
+        String jour = java.time.LocalDate.now(java.time.ZoneId.systemDefault())
+                .format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
+        assertTrue(v.getImmatriculation().startsWith("V-" + jour));
+        assertTrue(v.getImmatriculation().length() <= 20);
+    }
 }

@@ -1,5 +1,9 @@
 package tn.esprit.autoloc.service;
 
+import java.time.ZoneId;
+import java.time.Year;
+import java.time.Month;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.repository.IContratRepository;
@@ -34,5 +38,11 @@ public class ContratServiceImpl extends GenericServiceImpl<Contrat, Long> implem
         return entity.getDateSignature() != null
                 && entity.getMontantTotal() != null
                 && entity.getMontantTotal().signum() > 0;
+    }
+
+    @Override
+    public List<Contrat> findSignesAnneeEnCours() {
+        Year annee = Year.now(ZoneId.systemDefault());
+        return ((IContratRepository) repository).chercherSignesEntre(annee.atDay(1), annee.atMonth(Month.DECEMBER).atEndOfMonth());
     }
 }

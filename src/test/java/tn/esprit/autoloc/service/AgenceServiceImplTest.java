@@ -194,4 +194,12 @@ class AgenceServiceImplTest extends GenericServiceTestBase<Agence, Long> {
 
         assertEquals(List.of(a), service.findByAdresse("hedi"));
     }
+
+    @Test
+    void findNbVehiculesParAgence_delegueAuDepot() {
+        var attendu = List.of(new tn.esprit.autoloc.repository.dto.AgenceNbVehicules(1L, "A", "Tunis", 2L));
+        when(repository.compterVehiculesParAgence()).thenReturn(attendu);
+
+        assertEquals(attendu, service.findNbVehiculesParAgence());
+    }
 }

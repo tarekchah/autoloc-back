@@ -59,4 +59,10 @@ public class ContratController {
     public void deleteById(@PathVariable Long id) {
         service.deleteById(id);
     }
+
+    @Operation(summary = "Lister les contrats signés dans l'année en cours")
+    @PostMapping("/findAnneeEnCours")
+    public List<ContratDto> findAnneeEnCours() {
+        return mapper.toDtoList(service.findSignesAnneeEnCours());
+    }
 }
