@@ -8,8 +8,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.service.IReservationService;
+import tn.esprit.autoloc.web.dto.ReservationDto;
+import tn.esprit.autoloc.web.mapper.ReservationMapper;
 
 import java.util.List;
 
@@ -20,34 +21,35 @@ import java.util.List;
 public class ReservationController {
 
     private final IReservationService service;
+    private final ReservationMapper mapper;
 
     @Operation(summary = "Lister les réservations")
     @GetMapping
-    public List<Reservation> findAll() {
-        return service.findAll();
+    public List<ReservationDto> findAll() {
+        return mapper.toDtoList(service.findAll());
     }
 
     @Operation(summary = "Consulter une réservation")
     @ApiResponse(responseCode = "200", description = "Réservation trouvée")
     @ApiResponse(responseCode = "404", description = "Réservation introuvable")
     @GetMapping("/{id}")
-    public Reservation findById(
+    public ReservationDto findById(
             @Parameter(description = "Identifiant")
             @PathVariable Long id) {
-        return service.findById(id);
+        return mapper.toDto(service.findById(id));
     }
 
     @Operation(summary = "Créer une réservation")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Reservation create(@RequestBody Reservation reservation) {
-        return service.create(reservation);
+    public ReservationDto create(@RequestBody ReservationDto reservation) {
+        return mapper.toDto(service.create(mapper.toEntity(reservation)));
     }
 
     @Operation(summary = "Modifier une réservation")
     @PutMapping("/{id}")
-    public Reservation update(@PathVariable Long id, @RequestBody Reservation reservation) {
-        return service.update(id, reservation);
+    public ReservationDto update(@PathVariable Long id, @RequestBody ReservationDto reservation) {
+        return mapper.toDto(service.update(id, mapper.toEntity(reservation)));
     }
 
     @Operation(summary = "Supprimer une réservation")

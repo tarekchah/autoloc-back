@@ -8,8 +8,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.service.IMaintenanceService;
+import tn.esprit.autoloc.web.dto.MaintenanceDto;
+import tn.esprit.autoloc.web.mapper.MaintenanceMapper;
 
 import java.util.List;
 
@@ -20,34 +21,35 @@ import java.util.List;
 public class MaintenanceController {
 
     private final IMaintenanceService service;
+    private final MaintenanceMapper mapper;
 
     @Operation(summary = "Lister les maintenances")
     @GetMapping
-    public List<Maintenance> findAll() {
-        return service.findAll();
+    public List<MaintenanceDto> findAll() {
+        return mapper.toDtoList(service.findAll());
     }
 
     @Operation(summary = "Consulter une maintenance")
     @ApiResponse(responseCode = "200", description = "Maintenance trouvée")
     @ApiResponse(responseCode = "404", description = "Maintenance introuvable")
     @GetMapping("/{id}")
-    public Maintenance findById(
+    public MaintenanceDto findById(
             @Parameter(description = "Identifiant")
             @PathVariable Long id) {
-        return service.findById(id);
+        return mapper.toDto(service.findById(id));
     }
 
     @Operation(summary = "Créer une maintenance")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Maintenance create(@RequestBody Maintenance maintenance) {
-        return service.create(maintenance);
+    public MaintenanceDto create(@RequestBody MaintenanceDto maintenance) {
+        return mapper.toDto(service.create(mapper.toEntity(maintenance)));
     }
 
     @Operation(summary = "Modifier une maintenance")
     @PutMapping("/{id}")
-    public Maintenance update(@PathVariable Long id, @RequestBody Maintenance maintenance) {
-        return service.update(id, maintenance);
+    public MaintenanceDto update(@PathVariable Long id, @RequestBody MaintenanceDto maintenance) {
+        return mapper.toDto(service.update(id, mapper.toEntity(maintenance)));
     }
 
     @Operation(summary = "Supprimer une maintenance")

@@ -8,8 +8,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.service.IEquipementService;
+import tn.esprit.autoloc.web.dto.EquipementDto;
+import tn.esprit.autoloc.web.mapper.EquipementMapper;
 
 import java.util.List;
 
@@ -20,34 +21,35 @@ import java.util.List;
 public class EquipementController {
 
     private final IEquipementService service;
+    private final EquipementMapper mapper;
 
     @Operation(summary = "Lister les équipements")
     @GetMapping
-    public List<Equipement> findAll() {
-        return service.findAll();
+    public List<EquipementDto> findAll() {
+        return mapper.toDtoList(service.findAll());
     }
 
     @Operation(summary = "Consulter un équipement")
     @ApiResponse(responseCode = "200", description = "Équipement trouvé")
     @ApiResponse(responseCode = "404", description = "Équipement introuvable")
     @GetMapping("/{id}")
-    public Equipement findById(
+    public EquipementDto findById(
             @Parameter(description = "Identifiant")
             @PathVariable Long id) {
-        return service.findById(id);
+        return mapper.toDto(service.findById(id));
     }
 
     @Operation(summary = "Créer un équipement")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Equipement create(@RequestBody Equipement equipement) {
-        return service.create(equipement);
+    public EquipementDto create(@RequestBody EquipementDto equipement) {
+        return mapper.toDto(service.create(mapper.toEntity(equipement)));
     }
 
     @Operation(summary = "Modifier un équipement")
     @PutMapping("/{id}")
-    public Equipement update(@PathVariable Long id, @RequestBody Equipement equipement) {
-        return service.update(id, equipement);
+    public EquipementDto update(@PathVariable Long id, @RequestBody EquipementDto equipement) {
+        return mapper.toDto(service.update(id, mapper.toEntity(equipement)));
     }
 
     @Operation(summary = "Supprimer un équipement")

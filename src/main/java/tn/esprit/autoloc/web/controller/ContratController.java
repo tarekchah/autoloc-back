@@ -8,8 +8,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.service.IContratService;
+import tn.esprit.autoloc.web.dto.ContratDto;
+import tn.esprit.autoloc.web.mapper.ContratMapper;
 
 import java.util.List;
 
@@ -20,34 +21,35 @@ import java.util.List;
 public class ContratController {
 
     private final IContratService service;
+    private final ContratMapper mapper;
 
     @Operation(summary = "Lister les contrats")
     @GetMapping
-    public List<Contrat> findAll() {
-        return service.findAll();
+    public List<ContratDto> findAll() {
+        return mapper.toDtoList(service.findAll());
     }
 
     @Operation(summary = "Consulter un contrat")
     @ApiResponse(responseCode = "200", description = "Contrat trouvé")
     @ApiResponse(responseCode = "404", description = "Contrat introuvable")
     @GetMapping("/{id}")
-    public Contrat findById(
+    public ContratDto findById(
             @Parameter(description = "Identifiant")
             @PathVariable Long id) {
-        return service.findById(id);
+        return mapper.toDto(service.findById(id));
     }
 
     @Operation(summary = "Créer un contrat")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Contrat create(@RequestBody Contrat contrat) {
-        return service.create(contrat);
+    public ContratDto create(@RequestBody ContratDto contrat) {
+        return mapper.toDto(service.create(mapper.toEntity(contrat)));
     }
 
     @Operation(summary = "Modifier un contrat")
     @PutMapping("/{id}")
-    public Contrat update(@PathVariable Long id, @RequestBody Contrat contrat) {
-        return service.update(id, contrat);
+    public ContratDto update(@PathVariable Long id, @RequestBody ContratDto contrat) {
+        return mapper.toDto(service.update(id, mapper.toEntity(contrat)));
     }
 
     @Operation(summary = "Supprimer un contrat")
