@@ -29,7 +29,8 @@ pipeline {
         // 3) Lancer les tests unitaires (services, Mockito : pas besoin de base de données)
         stage('Tests unitaires') {
             steps {
-                sh "mvn -B clean test -Dtest='tn.esprit.autoloc.service.*Test' -Dsurefire.failIfNoSpecifiedTests=false"
+                // jacoco:report produit target/site/jacoco/jacoco.xml (couverture lue par SonarQube)
+                sh "mvn -B clean test jacoco:report -Dtest='tn.esprit.autoloc.service.*Test' -Dsurefire.failIfNoSpecifiedTests=false"
             }
             post {
                 always {
@@ -38,7 +39,28 @@ pipeline {
             }
         }
 
-        // 4) Créer le livrable (.jar) sous le dossier target
+        // 4) Analyse de la qualité du code (Atelier 6)
+        //    withSonarQubeEnv injecte l'URL et le token du serveur 'SonarQube'
+        //    déclaré dans Manage Jenkins > System : aucun token dans le code.
+        stage('SonarQube') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    sh 'mvn -B sonar:sonar'
+                }
+            }
+        }
+
+        // 5) Attendre le verdict du Quality Gate (envoyé par le webhook SonarQube)
+        //    S'il échoue, le pipeline s'arrête : pas de livrable.
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        // 6) Créer le livrable (.jar) sous le dossier target
         stage('Livrable') {
             steps {
                 sh 'mvn -B package -DskipTests'
@@ -47,7 +69,7 @@ pipeline {
             }
         }
 
-        // 5) Construire l'image Docker du livrable
+        // 7) Construire l'image Docker du livrable
         stage('Build image Docker') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub',
@@ -57,7 +79,7 @@ pipeline {
             }
         }
 
-        // 6) Pousser l'image sur DockerHub
+        // 8) Pousser l'image sur DockerHub
         stage('Push DockerHub') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub',
